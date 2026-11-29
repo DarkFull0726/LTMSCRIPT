@@ -10,10 +10,15 @@ import (
 )
 
 func runQuiet(name string, args ...string) error {
-	cmd := exec.Command(name, args...)
-	cmd.Stdout = nil
-	cmd.Stderr = os.Stderr
-	return cmd.Run()
+	// la salida se guarda: "Created symlink..." de systemctl ensuciaba el instalador; solo se muestra si falla.
+	out, err := exec.Command(name, args...).CombinedOutput()
+	if err != nil {
+		if msg := strings.TrimSpace(string(out)); msg != "" {
+			return fmt.Errorf("%s %s: %w: %s", name, strings.Join(args, " "), err, msg)
+		}
+		return err
+	}
+	return nil
 }
 
 func nRestarts(name string) int {

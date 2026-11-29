@@ -18,6 +18,31 @@ func printLines(lines []string) {
 	}
 }
 
+func printCreated(u install.User, lines []string, genPass bool) {
+	var body []string
+	body = append(body, bold(u.Name)+dim("  ·  "+u.Proto+"  ·  vence "+u.Expires))
+	if genPass {
+		body = append(body, yellow("la contraseña generada se muestra una sola vez"))
+	}
+	body = append(body, "")
+	for _, l := range lines {
+		body = append(body, strings.Split(l, "\n")...)
+	}
+	box("✔ Cuenta creada", body)
+}
+
+func printUserTable(us []install.User) {
+	rows := []string{dim(padRight("NOMBRE", 22) + padRight("PROTOCOLO", 14) + padRight("VENCE", 12) + "ESTADO")}
+	for _, u := range us {
+		st := green("● ok")
+		if install.IsExpired(u.Expires, time.Now()) {
+			st = red("✘ VENCIDA")
+		}
+		rows = append(rows, padRight(bold(u.Name), 22)+padRight(u.Proto, 14)+padRight(u.Expires, 12)+st)
+	}
+	box(fmt.Sprintf("Cuentas (%d)", len(us)), rows)
+}
+
 func cmdUser(args []string) {
 	if len(args) == 0 {
 		userUsage()
@@ -41,11 +66,7 @@ func cmdUser(args []string) {
 		if err != nil {
 			fatalf("%v", err)
 		}
-		fmt.Printf("Cuenta creada: %s (%s), vence el %s\n", u.Name, u.Proto, u.Expires)
-		if *pass == "" && u.Proto == "ssh" {
-			fmt.Println("  (la contraseña generada se muestra una sola vez, en las líneas de conexión de abajo)")
-		}
-		printLines(lines)
+		printCreated(u, lines, *pass == "" && u.Proto == "ssh")
 	case "list":
 		us, err := install.ListUsers()
 		if err != nil {
@@ -55,14 +76,7 @@ func cmdUser(args []string) {
 			fmt.Println("No hay cuentas.")
 			return
 		}
-		fmt.Printf("%-24s %-14s %-12s %s\n", "NOMBRE", "PROTOCOLO", "VENCE", "ESTADO")
-		for _, u := range us {
-			st := "ok"
-			if install.IsExpired(u.Expires, time.Now()) {
-				st = "VENCIDA"
-			}
-			fmt.Printf("%-24s %-14s %-12s %s\n", u.Name, u.Proto, u.Expires, st)
-		}
+		printUserTable(us)
 	case "del":
 		if len(rest) != 1 {
 			fatalf("uso: ltmproto user del NOMBRE")

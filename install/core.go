@@ -9,7 +9,7 @@ import (
 
 const (
 	// Version del propio ltmproto (la usa `ltmproto version` y la actualización firmada).
-	Version = "0.2.5"
+	Version = "0.2.6"
 
 	CoreBin = "/usr/local/bin/ltmproto"
 	menuAlias = "/usr/local/bin/menu"

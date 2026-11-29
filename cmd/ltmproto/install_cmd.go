@@ -62,10 +62,14 @@ func cmdInstall(args []string) {
 		os.Exit(1)
 	}
 
-	fmt.Println("Detectando IP pública...")
+	if !inMenu {
+		banner(install.Version)
+	}
+	infoLine("detectando IP pública...")
 	ip := detectServerIP()
 	opts := install.Options{ServerIP: ip, Domain: *domain, Ports: ports}
-	fmt.Printf("IP: %s   Dominio: %s\n\n", ip, orNone(*domain))
+	infoLine(fmt.Sprintf("IP %s · dominio %s", bold(ip), orNone(*domain)))
+	fmt.Println()
 
 	host := ip
 	if *domain != "" {
@@ -97,41 +101,56 @@ func cmdInstall(args []string) {
 		}
 	}
 	if needAPT {
-		fmt.Println("Actualizando la lista de paquetes (apt-get update)...")
+		infoLine("actualizando la lista de paquetes (apt-get update)...")
 		install.AptUpdate()
 	}
 
+	var todo []install.Protocol
+	for _, p := range install.All() {
+		if wanted == nil || wanted[p.Name] {
+			todo = append(todo, p)
+		}
+	}
 	var ok, failed []string
 	var allLines []string
-	for _, p := range install.All() {
-		if wanted != nil && !wanted[p.Name] {
-			continue
-		}
-		fmt.Printf("== %s ==\n", p.Name)
+	start := time.Now()
+	for i, p := range todo {
+		stepHeader(i+1, len(todo), p.Name)
+		t0 := time.Now()
 		sum, err := p.Install(opts)
 		if err != nil {
-			fmt.Printf("  FALLÓ: %v\n\n", err)
+			failLine(fmt.Sprintf("%v", err))
+			fmt.Println()
 			failed = append(failed, p.Name)
 			continue
 		}
 		for _, l := range sum.Lines {
-			fmt.Printf("  %s\n", l)
+			okLine(l)
 			allLines = append(allLines, l)
 		}
+		infoLine(dim(fmt.Sprintf("listo en %.1fs", time.Since(t0).Seconds())))
 		fmt.Println()
 		ok = append(ok, p.Name)
 	}
 
-	fmt.Println(strings.Repeat("=", 60))
-	fmt.Printf("Instalados OK (%d): %s\n", len(ok), strings.Join(ok, ", "))
-	if len(failed) > 0 {
-		fmt.Printf("Fallaron (%d): %s   -- revisa el error de arriba de cada uno\n", len(failed), strings.Join(failed, ", "))
-	}
-	fmt.Println()
-	fmt.Println("Credenciales / puertos:")
+	title := fmt.Sprintf("Resumen · %d/%d instalados · %.0fs", len(ok), len(todo), time.Since(start).Seconds())
+	var body []string
 	for _, l := range allLines {
-		fmt.Println("  " + l)
+		for _, sub := range strings.Split(l, "\n") {
+			body = append(body, green("✔")+" "+sub)
+		}
 	}
+	for _, n := range failed {
+		body = append(body, red("✘")+" "+n+red("  FALLÓ (mira el error de arriba)"))
+	}
+	if len(body) == 0 {
+		body = []string{dim("nada que instalar")}
+	}
+	box(title, body)
+	fmt.Println()
+	fmt.Println("  Siguiente paso:  " + cyan("menu") + dim("   (crear cuentas, ver estado, actualizar)"))
+	fmt.Println("  Crear cuenta:    " + cyan("ltmproto user add --proto ssh NOMBRE"))
+	fmt.Println()
 }
 
 func orNone(s string) string {

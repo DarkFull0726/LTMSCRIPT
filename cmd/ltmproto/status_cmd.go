@@ -10,13 +10,15 @@ import (
 )
 
 func cmdStatus(args []string) {
-	fmt.Printf("%-13s %-13s %s\n", "PROTOCOLO", "ESTADO", "PUERTO")
+	var rows []string
+	rows = append(rows, dim(padRight("PROTOCOLO", 13)+padRight("ESTADO", 17)+"PUERTO"))
 	for _, p := range install.All() {
-		fmt.Printf("%-13s %-13s %s\n", p.Name, install.ProtocolState(p.Name), install.PortText(p.Name))
+		rows = append(rows, padRight(bold(p.Name), 13)+padRight(stateBadge(install.ProtocolState(p.Name)), 17)+install.PortText(p.Name))
 	}
 	if h := install.LoadHost(); h != "" {
-		fmt.Println("\nHost para los enlaces de cliente:", h)
+		rows = append(rows, "", dim("host de los enlaces: ")+cyan(h))
 	}
+	box("Estado de los protocolos", rows)
 }
 
 func cmdUninstall(args []string) {

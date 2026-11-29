@@ -44,7 +44,7 @@ func main() {
 }
 
 func printUsage() {
-	fmt.Println("ltmproto — gestor de protocolos VPN/SSH (LTM)")
+	fmt.Println(bold("ltmproto") + " — gestor de protocolos VPN/SSH (LTM)")
 	fmt.Println()
 	names := make([]string, 0, len(commands))
 	for n := range commands {
@@ -52,6 +52,6 @@ func printUsage() {
 	}
 	sort.Strings(names)
 	for _, n := range names {
-		fmt.Printf("  %-12s %s\n", n, helpText[n])
+		fmt.Printf("  %s %s\n", cyan(padRight(n, 12)), helpText[n])
 	}
 }

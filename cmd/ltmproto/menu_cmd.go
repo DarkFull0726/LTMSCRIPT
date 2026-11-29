@@ -6,7 +6,6 @@ import (
 	"os"
 	"strconv"
 	"strings"
-	"time"
 
 	"ltmproto/install"
 )
@@ -59,19 +58,18 @@ func cmdMenu(args []string) {
 	inMenu = true
 	for {
 		fmt.Print("\033[2J\033[H")
-		fmt.Printf("== LTM · gestor de protocolos (ltmproto %s) ==\n\n", install.Version)
-		fmt.Println("  1) Instalar TODOS los protocolos")
-		fmt.Println("  2) Instalar uno o varios")
-		fmt.Println("  3) Estado de los protocolos")
-		fmt.Println("  4) Crear cuenta")
-		fmt.Println("  5) Listar cuentas")
-		fmt.Println("  6) Borrar cuenta")
-		fmt.Println("  7) Renovar cuenta")
-		fmt.Println("  8) Borrar cuentas vencidas ahora")
-		fmt.Println("  9) Actualizar ltmproto")
-		fmt.Println("  0) Salir")
+		banner(install.Version)
+		items := [][2]string{{"1", "Instalar TODOS los protocolos"}, {"2", "Instalar uno o varios"},
+			{"3", "Estado de los protocolos"}, {"4", "Crear cuenta"}, {"5", "Listar cuentas"},
+			{"6", "Borrar cuenta"}, {"7", "Renovar cuenta"}, {"8", "Borrar cuentas vencidas ahora"},
+			{"9", "Actualizar ltmproto"}, {"0", "Salir"}}
+		var rows []string
+		for _, it := range items {
+			rows = append(rows, cyan(it[0])+dim(" ›")+" "+it[1])
+		}
+		box("Menú", rows)
 		fmt.Println()
-		choice := ask("Opción", "")
+		choice := ask(bold("Opción"), "")
 		guarded(func() { menuAction(choice) })
 		if choice == "0" || choice == "q" {
 			return
@@ -90,7 +88,7 @@ func menuAction(choice string) {
 			for _, p := range install.All() {
 				names = append(names, p.Name)
 			}
-			fmt.Println("Disponibles:", strings.Join(names, ", "))
+			fmt.Println(dim("Disponibles: ") + strings.Join(names, ", "))
 			sel := ask("Cuáles (separados por coma)", "")
 			if sel != "" {
 				cmdInstall([]string{"--only", strings.ReplaceAll(sel, " ", "")})
@@ -112,8 +110,8 @@ func menuAction(choice string) {
 			if err != nil {
 				fmt.Println("\nERROR:", err)
 			} else {
-				fmt.Printf("\nCuenta creada: %s (%s), vence el %s\n", u.Name, u.Proto, u.Expires)
-				printLines(lines)
+				fmt.Println()
+				printCreated(u, lines, false)
 			}
 			pause()
 		case "5":
@@ -123,14 +121,7 @@ func menuAction(choice string) {
 			} else if len(us) == 0 {
 				fmt.Println("No hay cuentas.")
 			} else {
-				fmt.Printf("%-24s %-14s %-12s %s\n", "NOMBRE", "PROTOCOLO", "VENCE", "ESTADO")
-				for _, u := range us {
-					st := "ok"
-					if install.IsExpired(u.Expires, time.Now()) {
-						st = "VENCIDA"
-					}
-					fmt.Printf("%-24s %-14s %-12s %s\n", u.Name, u.Proto, u.Expires, st)
-				}
+				printUserTable(us)
 			}
 			pause()
 		case "6":
