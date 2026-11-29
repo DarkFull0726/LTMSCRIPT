@@ -4,8 +4,8 @@
 #        sudo sh install.sh                (solo instala el binario; luego escribe: menu)
 set -eu
 
-VERSION="0.2.6"
-SHA256="239fd152f3c624167b7f49b9428be12be1496d826690817fe39488eae0200ec0"
+VERSION="0.2.7"
+SHA256="1c5c4bed34c6bc6a89713a42e46e2fda50fc3c4bfd6a67b083130613033e6a72"
 URL="https://ltmia.darkzfull.cloud/proto/ltmproto/ltmproto-${VERSION}-linux-amd64"
 
 # colores solo si la salida es una terminal

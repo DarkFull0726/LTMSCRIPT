@@ -73,7 +73,7 @@ func cmdUser(args []string) {
 			fatalf("%v", err)
 		}
 		if len(us) == 0 {
-			fmt.Println("No hay cuentas.")
+			infoLine("no hay cuentas")
 			return
 		}
 		printUserTable(us)
@@ -84,7 +84,7 @@ func cmdUser(args []string) {
 		if err := install.DeleteUser(rest[0]); err != nil {
 			fatalf("%v", err)
 		}
-		fmt.Println("Cuenta borrada:", rest[0])
+		okLine("cuenta borrada: " + bold(rest[0]))
 	case "renew":
 		fs := flag.NewFlagSet("user renew", flag.ExitOnError)
 		days := fs.Int("days", 30, "días a sumar")
@@ -96,11 +96,11 @@ func cmdUser(args []string) {
 		if err != nil {
 			fatalf("%v", err)
 		}
-		fmt.Printf("Renovada: %s vence el %s\n", fs.Arg(0), exp)
+		okLine(fmt.Sprintf("renovada: %s vence el %s", bold(fs.Arg(0)), green(exp)))
 	case "cleanup":
 		removed, err := install.CleanupExpired()
 		if len(removed) > 0 {
-			fmt.Printf("Borradas por vencimiento (%d): %s\n", len(removed), strings.Join(removed, ", "))
+			okLine(fmt.Sprintf("borradas por vencimiento (%d): %s", len(removed), strings.Join(removed, ", ")))
 		}
 		if err != nil {
 			fatalf("%v", err)

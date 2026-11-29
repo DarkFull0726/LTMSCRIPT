@@ -47,16 +47,17 @@ func cmdUninstall(args []string) {
 		if install.ProtocolState(p.Name) == "no instalado" {
 			continue
 		}
-		fmt.Printf("quitando %s ... ", p.Name)
+		fmt.Printf("  %s quitando %s ... ", dim("•"), bold(p.Name))
 		if err := install.Uninstall(p.Name, *purge); err != nil {
-			fmt.Println("FALLÓ:", err)
+			fmt.Println(red("✘ FALLÓ:"), err)
 		} else {
-			fmt.Println("ok")
+			fmt.Println(green("✔ ok"))
 		}
 	}
 	if *all && *self {
 		install.UninstallCore()
-		fmt.Println("ltmproto, alias y temporizador quitados. Las cuentas SSH creadas siguen siendo usuarios del sistema (bórralas con `userdel`).")
+		okLine("ltmproto, alias y temporizador quitados")
+		infoLine(dim("las cuentas SSH creadas siguen siendo usuarios del sistema (bórralas con `userdel`)"))
 	}
 }
 

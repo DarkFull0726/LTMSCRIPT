@@ -103,10 +103,10 @@ func cmdUpdate(args []string) {
 		fatalf("latest.json ilegible: %v", err)
 	}
 	if !newerVersion(info.Version, install.Version) {
-		fmt.Printf("Ya tienes la última versión (%s).\n", install.Version)
+		okLine(fmt.Sprintf("ya tienes la última versión (%s)", bold(install.Version)))
 		return
 	}
-	fmt.Printf("Hay una versión nueva: %s (tienes %s).\n", info.Version, install.Version)
+	infoLine(fmt.Sprintf("hay una versión nueva: %s (tienes %s)", green(info.Version), install.Version))
 	if *check {
 		return
 	}
@@ -130,18 +130,18 @@ func cmdUpdate(args []string) {
 	if err := os.Rename(tmp, install.CoreBin); err != nil {
 		fatalf("reemplazando el binario: %v", err)
 	}
-	fmt.Printf("Actualizado a %s (hash y firma verificados).\n", info.Version)
+	okLine(fmt.Sprintf("actualizado a %s (hash y firma verificados)", bold(info.Version)))
 }
 
 func init() {
 	registerCommand("update", "actualiza ltmproto (descarga y verifica la firma antes de reemplazar)", cmdUpdate)
-	registerCommand("version", "muestra la versión", func([]string) { fmt.Println("ltmproto", install.Version) })
+	registerCommand("version", "muestra la versión", func([]string) { fmt.Println(bold("ltmproto"), cyan(install.Version)) })
 }
 
 func fatalf(f string, a ...any) {
 	if inMenu {
 		panic(menuError(fmt.Sprintf(f, a...))) // el menú lo atrapa y vuelve a mostrarse
 	}
-	fmt.Fprintf(os.Stderr, "error: "+f+"\n", a...)
+	fmt.Fprintln(os.Stderr, red("✘ error:")+" "+fmt.Sprintf(f, a...))
 	os.Exit(1)
 }
